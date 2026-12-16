@@ -94,6 +94,8 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 .mini{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .mini:hover{background:var(--surface-top);color:var(--text)}
 .mini.ok:hover,.mini.copied{color:var(--ok)}
+.mini.locked{opacity:.55}
+.is-locked .bubble{-webkit-user-select:none;user-select:none}
 .mini.del:hover{color:var(--danger)}
 .mini:disabled{opacity:.3;pointer-events:none}
 .mini svg{width:20px;height:20px}
@@ -332,6 +334,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   function renderWindow(){
     const open = isOpen();
     $('winBtn').classList.toggle('is-open', open);
+    document.body.classList.toggle('is-locked', !open);
     if (lastOpen !== open) $('chipIcon').innerHTML = open ? icons.unlock : icons.lock;
     if (open){
       $('chipText').innerHTML = '<span class="pre">Gemini is </span>ready';
@@ -343,7 +346,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
       const cd = fmtCountdown(targetToday() - new Date());
       $('chipText').innerHTML = `<span class="pre">Gemini in </span>${cd}`;
       $('statusTitle').textContent = `Focus Mode: Inbox locked until ${fmtTime(state.time)}`;
-      $('statusSub').textContent = `Opens in ${cd}. Keep parking questions — no chat needed.`;
+      $('statusSub').textContent = `Opens in ${cd}. Copying is locked until then — keep parking questions.`;
       $('unlockBtn').style.display = '';
       $('unlockBtn').textContent = 'Preview / unlock early';
     }
@@ -466,6 +469,11 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     return d.toLocaleDateString([], {month:'short', day:'numeric'});
   }
 
+  const lockedMsg = () => `Locked until ${fmtTime(state.time)} — unlock early to copy`;
+  const copyBtn = () => isOpen()
+    ? `<button class="mini" data-a="copy" aria-label="Copy question" title="Copy">${icons.copy}</button>`
+    : `<button class="mini locked" data-a="copy" aria-label="Copying is locked until ${fmtTime(state.time)}" title="Locked until ${fmtTime(state.time)}">${icons.lock}</button>`;
+
   function turnHTML(q, pos, len){
     const done = q.done, sel = selectedId === q.id, editing = editingId === q.id;
     const enter = fx.all || fx.enter.has(q.id);
@@ -475,9 +483,9 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     else if (typing) reply = `<span class="dots"><i></i><i></i><i></i></span>`;
     else { const r = ack(q); reply = `<span class="ri" style="color:${RCOL[r.icon]}">${icons[r.icon]}</span><span class="rt">${esc(r.text)}</span>`; }
     const acts = !sel ? '' : done
-      ? `<div class="acts"><button class="mini" data-a="copy" aria-label="Copy question" title="Copy">${icons.copy}</button><button class="mini" data-a="undo" aria-label="Move back to pending" title="Back to pending">${icons.undo}</button><button class="mini del" data-a="del" aria-label="Delete" title="Delete">${icons.del}</button></div>`
+      ? `<div class="acts">${copyBtn()}<button class="mini" data-a="undo" aria-label="Move back to pending" title="Back to pending">${icons.undo}</button><button class="mini del" data-a="del" aria-label="Delete" title="Delete">${icons.del}</button></div>`
       : `<div class="acts">
-          <button class="mini" data-a="copy" aria-label="Copy question" title="Copy">${icons.copy}</button>
+          ${copyBtn()}
           <button class="mini ok" data-a="asked" aria-label="Mark as asked" title="Mark as asked">${icons.check}</button>
           <button class="mini" data-a="edit" aria-label="Edit" title="Edit">${icons.edit}</button>
           <button class="mini" data-a="up" aria-label="Move up" title="Move up" ${pos===0?'disabled':''}>${icons.up}</button>
@@ -543,7 +551,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
       if (window.getSelection && String(window.getSelection())) return;
       selectedId = selectedId === id ? null : id; render(); return;
     }
-    if (a === 'copy'){ copyQuestion(q, b); return; }
+    if (a === 'copy'){ if (!isOpen()){ buzz(20); toast(lockedMsg()); return; } copyQuestion(q, b); return; }
     if (a === 'saveedit'){ commitEdit(); return; }
     if (a === 'edit'){ editingId = id; render(); return; }
     if (a === 'asked'){
@@ -607,6 +615,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   const hideBar = () => { $('autobar').classList.remove('show'); syncDock(); };
   async function autoCopy(){
     const items = pendingItems(); if (!items.length) return;
+    if (!isOpen()){ toast(lockedMsg()); return; }
     const ok = await copyText(buildPrompt(items));
     if (ok){
       lastCopiedIds = items.map(q => q.id); state.copiedDate = todayStr(); save();
@@ -648,6 +657,14 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
+
+  /* locked = no copying out of the thread */
+  document.addEventListener('copy', e => {
+    if (isOpen()) return;
+    const sel = window.getSelection && window.getSelection();
+    const node = sel && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+    if (node && node.closest && node.closest('#thread')){ e.preventDefault(); toast(lockedMsg()); }
+  });
 
   /* init */
   applyTheme();
