@@ -37,7 +37,7 @@ button{cursor:pointer;border:0;background:none}
 
 /* ---------- top bar ---------- */
 .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(20px + env(safe-area-inset-left));min-height:64px}
-.wordmark{display:flex;align-items:center;gap:8px;font-size:1.35rem;font-weight:500;letter-spacing:-.01em}
+.wordmark{white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px;font-size:1.35rem;font-weight:500;letter-spacing:-.01em}
 .wordmark svg{width:24px;height:24px;animation:twinkle 5s ease-in-out infinite}
 .top-r{display:flex;align-items:center;gap:6px;position:relative}
 .icon-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .2s}
@@ -126,7 +126,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 .prompt{position:relative;z-index:1;display:flex;align-items:flex-end;gap:6px;background:var(--surface);border-radius:30px;padding:6px 6px 6px 22px;transition:background .2s}
 .prompt:focus-within{background:var(--surface-hi)}
 .prompt textarea{flex:1;min-width:0;display:block;border:0;background:none;outline:none;resize:none;font-size:16px;line-height:1.5;max-height:160px;padding:11px 0}
-.prompt textarea::placeholder{color:var(--faint)}
+.prompt textarea::placeholder{color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .send{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:transparent;color:var(--faint);transition:all .2s}
 .send svg{width:22px;height:22px}
 .send:not(:disabled){background:var(--blue);color:var(--bg);animation:btnpop .4s cubic-bezier(.2,.8,.2,1)}
@@ -153,10 +153,20 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 @keyframes btnpop{from{transform:scale(.6) rotate(-90deg)}60%{transform:scale(1.15)}}
 
 @media (max-width:520px){
-  .top{padding-left:calc(16px + env(safe-area-inset-left))}
+  .top{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));gap:8px}
+  .top-r{gap:2px;min-width:0}
+  .icon-btn{width:44px;height:44px}
   .hero{padding:20px 6px 8px}
   .bubble{max-width:90%}
   .pop{position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));width:auto}
+}
+@media (max-width:380px){
+  .wordmark{font-size:1.2rem;gap:6px}
+  .wordmark svg{width:22px;height:22px}
+  .win-chip{padding:0 12px 0 10px;gap:6px;font-size:.84rem}
+  .win-chip .pre{display:none}
+  .hero h1{font-size:1.9rem}
+  .prompt{padding-left:18px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -296,14 +306,14 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     const open = isOpen();
     $('winBtn').classList.toggle('is-open', open);
     if (open){
-      $('chipText').textContent = 'Gemini is ready';
+      $('chipText').innerHTML = '<span class="pre">Gemini is </span>ready';
       $('statusTitle').textContent = 'Gemini Window Open — Ready to batch ask!';
       $('statusSub').textContent = earlyActive() ? 'Unlocked early for today.' : `Scheduled for ${fmtTime(state.time)}.`;
       $('unlockBtn').style.display = earlyActive() ? '' : 'none';
       $('unlockBtn').textContent = 'Re-lock until ' + fmtTime(state.time);
     } else {
       const cd = fmtCountdown(targetToday() - new Date());
-      $('chipText').textContent = `Gemini in ${cd}`;
+      $('chipText').innerHTML = `<span class="pre">Gemini in </span>${cd}`;
       $('statusTitle').textContent = `Focus Mode: Inbox locked until ${fmtTime(state.time)}`;
       $('statusSub').textContent = `Opens in ${cd}. Keep parking questions — no chat needed.`;
       $('unlockBtn').style.display = '';
@@ -333,6 +343,9 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
   /* composer */
   const ta = $('qInput');
+  const narrow = matchMedia('(max-width:420px)');
+  const setPlaceholder = () => { ta.placeholder = narrow.matches ? 'Park a question for later...' : 'Park a question in AI Inbox for later...'; };
+  setPlaceholder(); narrow.addEventListener && narrow.addEventListener('change', setPlaceholder);
   function grow(){ ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 160) + 'px'; syncDock(); }
   ta.oninput = () => { $('sendBtn').disabled = !ta.value.trim(); grow(); };
   ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); $('form').requestSubmit(); } };
