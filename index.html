@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AI Inbox</title>
 <meta name="description" content="Park questions during the day, then batch-ask them in Gemini.">
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
@@ -30,13 +30,15 @@
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 button,a{touch-action:manipulation}
-body{overscroll-behavior-y:none;min-height:100dvh;font-family:"Google Sans","Google Sans Text","Product Sans",Roboto,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;transition:background .25s,color .25s}
+html,body{height:100%;overflow:hidden}
+#app{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);display:flex;flex-direction:column;overflow:hidden}
+body{overscroll-behavior-y:none;font-family:"Google Sans","Google Sans Text","Product Sans",Roboto,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;transition:background .25s,color .25s}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 /* ---------- top bar ---------- */
-.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(20px + env(safe-area-inset-left));min-height:64px}
+.top{position:relative;flex:none;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(20px + env(safe-area-inset-left));min-height:64px}
 .wordmark{white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px;font-size:1.35rem;font-weight:500;letter-spacing:-.01em}
 .wordmark svg{width:24px;height:24px;animation:twinkle 5s ease-in-out infinite}
 .top-r{display:flex;align-items:center;gap:6px;position:relative}
@@ -70,7 +72,7 @@ button{cursor:pointer;border:0;background:none}
 @media (display-mode: standalone){ .install{display:none!important} }
 
 /* ---------- hero (empty state) ---------- */
-main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) calc(var(--dock,170px) + 16px) max(16px,env(safe-area-inset-right))}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%;max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 16px max(16px,env(safe-area-inset-right))}
 .hero{padding:clamp(24px,8vh,72px) 8px 12px}
 .hero h1{font-size:clamp(2rem,7vw,3.1rem);font-weight:500;letter-spacing:-.02em;line-height:1.15;width:fit-content;max-width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#4285F4,#9B72CB,#D96570,#9B72CB,#4285F4);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite,rise .8s cubic-bezier(.2,.8,.2,1) both}
 .hero h1 .spark{width:.9em;height:.9em;flex:none;animation:twinkle 4s ease-in-out infinite}
@@ -122,7 +124,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 .allclear{display:flex;gap:12px;align-items:flex-start;margin-top:8px;color:var(--muted)}
 
 /* ---------- dock: copy + composer ---------- */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:26px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(to top,var(--bg) 68%,transparent);pointer-events:none;z-index:5;animation:rise .8s .3s cubic-bezier(.2,.8,.2,1) both}
+.dock{position:relative;flex:none;z-index:5;padding:8px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--bg)}
 .dock-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:stretch;pointer-events:auto}
 
 .prompt-wrap{position:relative}
@@ -150,7 +152,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 .autobar .x:hover{background:var(--surface-hi)}
 
 /* toast */
-#toast{position:fixed;left:50%;bottom:calc(var(--dock,170px) + 10px);transform:translate(-50%,20px);background:#2E2F31;color:#F1F3F4;padding:12px 22px;border-radius:12px;font-size:.9rem;z-index:40;opacity:0;transition:opacity .25s,transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 32px);text-align:center}
+#toast{position:absolute;left:50%;bottom:calc(var(--dock,120px) + 10px);transform:translate(-50%,20px);background:#2E2F31;color:#F1F3F4;padding:12px 22px;border-radius:12px;font-size:.9rem;z-index:40;opacity:0;transition:opacity .25s,transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 32px);text-align:center}
 [data-theme="dark"] #toast{background:#E3E3E3;color:#1F1F1F}
 #toast.show{transform:translate(-50%,0);opacity:1}
 
@@ -200,6 +202,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   </defs>
 </svg>
 
+<div id="app">
 <div id="toast" role="status" aria-live="polite"></div>
 
 <header class="top">
@@ -252,6 +255,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   </div>
 </div>
 
+</div>
 <script>
 (() => {
   const KEY = 'aiInbox.v1';
@@ -533,7 +537,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     fx.all = false; fx.enter.clear(); fx.reply.clear();
     syncDock();
   }
-  function scrollEnd(){ requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior:'smooth'}))); }
+  function scrollEnd(){ const m = document.querySelector('main'); requestAnimationFrame(() => requestAnimationFrame(() => m.scrollTo({top: m.scrollHeight, behavior:'smooth'}))); }
 
   function commitEdit(){
     const q = state.questions.find(x => x.id === editingId), inp = $('thread').querySelector('.edit');
@@ -672,7 +676,19 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   $('autoCopy').checked = state.autoCopy;
   $('autoCopy').onchange = e => { state.autoCopy = e.target.checked; save(); toast(state.autoCopy ? 'Auto-copy on' : 'Auto-copy off'); };
   render(); renderWindow(); syncDock();
-  if (state.questions.length) window.scrollTo(0, document.documentElement.scrollHeight);
+
+  /* keep the app exactly the size of the visible area (above the on-screen keyboard) */
+  const vv = window.visualViewport, root = document.documentElement;
+  function fitViewport(){
+    root.style.setProperty('--vvh', (vv ? vv.height : window.innerHeight) + 'px');
+    root.style.setProperty('--vvt', (vv ? vv.offsetTop : 0) + 'px');
+    window.scrollTo(0, 0);
+  }
+  if (vv){ vv.addEventListener('resize', fitViewport); vv.addEventListener('scroll', fitViewport); }
+  window.addEventListener('resize', fitViewport); window.addEventListener('scroll', () => window.scrollTo(0, 0));
+  fitViewport();
+  ta.addEventListener('focus', () => { setTimeout(() => { fitViewport(); scrollEnd(); }, 300); });
+  if (state.questions.length){ const m = document.querySelector('main'); m.scrollTop = m.scrollHeight; }
   setInterval(renderWindow, 1000);
   window.addEventListener('storage', e => { if (e.key === KEY){ try { Object.assign(state, JSON.parse(e.newValue)); applyTheme(); render(); } catch(_){} } });
 })();
