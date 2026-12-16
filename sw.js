@@ -1,5 +1,5 @@
 // AI Inbox service worker: caches the app shell so it opens instantly and works offline.
-const CACHE = 'ai-inbox-v1';
+const CACHE = 'ai-inbox-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
