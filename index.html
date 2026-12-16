@@ -44,11 +44,13 @@ button{cursor:pointer;border:0;background:none}
 .icon-btn:hover{background:var(--surface-hi)}
 .icon-btn svg{width:22px;height:22px}
 #themeBtn.rot svg{animation:spin .55s cubic-bezier(.2,.8,.2,1)}
-.win-chip{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;background:var(--surface);font-size:.85rem;font-weight:500;white-space:nowrap;transition:background .2s}
-.win-chip:hover{background:var(--surface-hi)}
-.dot{width:8px;height:8px;border-radius:50%;background:#F9AB00;flex:none}
-.is-open .dot{background:#34A853;animation:pulse 2.4s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(52,168,83,.18)}}
+.win-chip{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;border:1.5px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#4285F4,#9B72CB,#D96570) border-box;font-size:.88rem;font-weight:500;white-space:nowrap;transition:background .2s,box-shadow .2s}
+.win-chip:hover{background:linear-gradient(var(--surface-hi),var(--surface-hi)) padding-box,linear-gradient(135deg,#4285F4,#9B72CB,#D96570) border-box}
+.win-chip .gs{width:18px;height:18px;flex:none;opacity:.6;animation:breathe 3.2s ease-in-out infinite}
+.win-chip.is-open .gs{opacity:1;animation:twinkle 2.6s ease-in-out infinite}
+.win-chip.is-open{box-shadow:0 0 14px rgba(155,114,203,.35)}
+.win-chip.is-open #chipText{background:linear-gradient(90deg,#4285F4,#9B72CB,#D96570);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes breathe{50%{transform:scale(.8);opacity:.35}}
 
 .pop{position:absolute;top:54px;right:0;width:min(340px,calc(100vw - 24px));background:var(--surface);border-radius:24px;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,.18);display:none;z-index:30;transform-origin:top right}
 .pop.show{display:block;animation:popin .24s cubic-bezier(.2,.8,.2,1)}
@@ -90,7 +92,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 .acts{align-self:flex-end;display:flex;gap:2px;margin-top:6px;background:var(--surface);border-radius:999px;padding:2px;animation:popin .22s cubic-bezier(.2,.8,.2,1);transform-origin:top right}
 .mini{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .mini:hover{background:var(--surface-top);color:var(--text)}
-.mini.ok:hover{color:var(--ok)}
+.mini.ok:hover,.mini.copied{color:var(--ok)}
 .mini.del:hover{color:var(--danger)}
 .mini:disabled{opacity:.3;pointer-events:none}
 .mini svg{width:20px;height:20px}
@@ -119,17 +121,6 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 /* ---------- dock: copy + composer ---------- */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:26px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(to top,var(--bg) 68%,transparent);pointer-events:none;z-index:5;animation:rise .8s .3s cubic-bezier(.2,.8,.2,1) both}
 .dock-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:stretch;pointer-events:auto}
-.copy-btn{align-self:center;height:46px;padding:0 24px;border-radius:999px;background:var(--grad);color:#fff;font-weight:500;font-size:.95rem;display:inline-flex;align-items:center;gap:10px;position:relative;overflow:hidden;transition:filter .2s,transform .15s;box-shadow:0 4px 16px rgba(155,114,203,.3)}
-.copy-btn{white-space:nowrap}
-.copy-btn:hover{filter:brightness(1.07)}
-.copy-btn:active{transform:scale(.98)}
-.copy-btn svg{width:18px;height:18px;animation:twinkle 3.5s ease-in-out infinite}
-.copy-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-130%);animation:sweep 4.5s ease-in-out 1.5s infinite}
-.copy-btn[hidden]{display:none}
-.after{display:none;align-self:center;background:var(--surface-top);border-radius:999px;padding:5px 5px 5px 20px;align-items:center;gap:14px;font-size:.9rem}
-.after.show{display:flex;animation:pop-in .35s cubic-bezier(.2,.8,.2,1)}
-.after .ok{color:var(--ok);font-weight:500}
-.after .tonal{width:auto;min-height:38px;padding:0 18px}
 
 .prompt-wrap{position:relative}
 .prompt-wrap::before{content:"";position:absolute;inset:-3px;border-radius:35px;background:linear-gradient(90deg,#4285F4,#9B72CB,#D96570,#9B72CB,#4285F4);background-size:300% 100%;filter:blur(10px);opacity:0;transition:opacity .35s;animation:shimmer 5s linear infinite}
@@ -167,7 +158,6 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   .top{padding-left:calc(16px + env(safe-area-inset-left))}
   .hero{padding:20px 6px 8px}
   .bubble{max-width:90%}
-  .copy-btn .pv{display:none}
   .pop{position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));width:auto}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -192,7 +182,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   </div>
   <div class="top-r">
     <button class="win-chip" id="winBtn" aria-haspopup="dialog" aria-expanded="false">
-      <span class="dot"></span><span id="chipText"></span>
+      <svg class="gs" viewBox="0 0 24 24" fill="url(#g)" aria-hidden="true"><use href="#star"/></svg><span id="chipText"></span>
     </button>
     <button class="icon-btn" id="themeBtn" aria-label="Toggle light / dark mode" title="Toggle theme"></button>
 
@@ -222,14 +212,6 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
 <div class="dock" id="dock">
   <div class="dock-in">
-    <div class="after" id="after">
-      <span class="ok">✓ Copied to clipboard!</span>
-      <button class="tonal" id="markAll">Mark all as asked</button>
-    </div>
-    <button class="copy-btn" id="copyBtn" hidden>
-      <svg viewBox="0 0 24 24" fill="currentColor"><use href="#star"/></svg>
-      <span id="copyLabel">Copy All Pending for Gemini</span>
-    </button>
     <div class="prompt-wrap">
       <form class="prompt" id="form" autocomplete="off">
         <textarea id="qInput" rows="1" placeholder="Park a question in AI Inbox for later..." aria-label="New question" maxlength="1000" enterkeyhint="send"></textarea>
@@ -252,7 +234,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   if (!Array.isArray(state.questions)) state.questions = [];
 
   const fx = { all: true, enter: new Set(), typing: new Set(), reply: new Set() };
-  let selectedId = null, editingId = null, showAsked = false, lastCopiedIds = [];
+  let selectedId = null, editingId = null, showAsked = false;
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
 
@@ -266,6 +248,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     up:I('<path d="M6 15l6-6 6 6"/>',2.2),
     down:I('<path d="M6 9l6 6 6-6"/>',2.2),
     undo:I('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+    copy:I('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>'),
     chev:I('<path d="M6 9l6 6 6-6"/>',2.2)
   };
   const avatar = '<svg class="av" viewBox="0 0 24 24" fill="url(#g)" aria-hidden="true"><use href="#star"/></svg>';
@@ -309,21 +292,21 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     const open = isOpen();
     $('winBtn').classList.toggle('is-open', open);
     if (open){
-      $('chipText').textContent = 'Gemini Window Open';
+      $('chipText').textContent = 'Gemini is ready';
       $('statusTitle').textContent = 'Gemini Window Open — Ready to batch ask!';
       $('statusSub').textContent = earlyActive() ? 'Unlocked early for today.' : `Scheduled for ${fmtTime(state.time)}.`;
       $('unlockBtn').style.display = earlyActive() ? '' : 'none';
       $('unlockBtn').textContent = 'Re-lock until ' + fmtTime(state.time);
     } else {
       const cd = fmtCountdown(targetToday() - new Date());
-      $('chipText').textContent = `Focus · ${cd}`;
+      $('chipText').textContent = `Gemini in ${cd}`;
       $('statusTitle').textContent = `Focus Mode: Inbox locked until ${fmtTime(state.time)}`;
       $('statusSub').textContent = `Opens in ${cd}. Keep parking questions — no chat needed.`;
       $('unlockBtn').style.display = '';
       $('unlockBtn').textContent = 'Preview / unlock early';
     }
     $('heroText').textContent = `Park questions here as they come up. I'll hold them until your ${fmtTime(state.time)} session, so you can stay focused.`;
-    updateCopyBtn(open);
+    syncDock();
     if (lastOpen !== null && lastOpen !== open) render();
     lastOpen = open;
   }
@@ -365,10 +348,67 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   /* chat rendering */
   const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hash = s => [...s].reduce((a,c) => (a*31 + c.charCodeAt(0)) >>> 0, 7);
+  const REPLIES = {
+    general: [
+      "Parked. I'll hold this for your {t} session.",
+      "Got it — tucked away until {t}.",
+      "Noted ✨ Stay focused, I'll be ready at {t}.",
+      "Saved. Go get 'em — we'll dig into this at {t}.",
+      "Great question. I'll save my best answer for {t}.",
+      "Added to the pile. See you at {t}!",
+      "Love it. Keeping this safe until {t}.",
+      "Done. One less thing in your head.",
+      "Safely stored. Back to what you were doing!",
+      "Interesting one! Let's explore it at {t}.",
+      "Locked in. Your future self will thank you.",
+      "Mind cleared ✓ I'll remember this for {t}.",
+      "Okay, that's parked. Eyes back on the task.",
+      "Saved for later — no need to think about it now.",
+      "Curious already. See you at {t}.",
+      "Noted! That's going straight to the {t} list.",
+      "Stashed. Focus mode stays on.",
+      "This one's going to be fun to answer. Talk at {t}.",
+      "Tucked in. Nothing to worry about until {t}.",
+      "Consider it handled — for now. Ask me at {t}."
+    ],
+    why: [
+      "Ooh, a good \"why\" — I'll save the full explanation for {t}.",
+      "That deserves a proper answer. Let's dive in at {t}.",
+      "Worth unpacking together. Parked until {t}.",
+      "I've got some thoughts already… but I'll wait for {t}.",
+      "Worth a deep dive — saved for {t}."
+    ],
+    compare: [
+      "Comparisons are my favourite. Saved for {t}.",
+      "I'll line up the pros and cons at {t}.",
+      "Good one to put side by side later. Parked!"
+    ],
+    code: [
+      "Noted — bring the code along at {t}.",
+      "Parked. Have the snippet ready when we chat at {t}.",
+      "Debugging can wait. Saved for {t}."
+    ],
+    define: [
+      "Quick one. I'll have it ready at {t}.",
+      "Easy to answer — saved for {t}.",
+      "Short answer coming at {t}."
+    ],
+    open: [
+      "Window's open — copy this and ask away!",
+      "Ready when you are. Tap copy and head to Gemini.",
+      "Go ahead and ask — the Gemini window is open.",
+      "It's time! Copy this one over to Gemini."
+    ]
+  };
   function ack(q){
-    const t = fmtTime(state.time);
-    const opts = [`Parked. I'll hold this for your ${t} session.`, `Got it — saved for ${t}.`, `Noted. Ask me at ${t}.`, `Saved. Back to focus.`];
-    return opts[hash(q.id) % opts.length];
+    const t = fmtTime(state.time), x = q.text.toLowerCase();
+    let pool = REPLIES.general.slice();
+    if (/\b(why|how|explain)\b/.test(x)) pool = pool.concat(REPLIES.why, REPLIES.why);
+    if (/\b(difference|vs|versus|compare|better|worse)\b/.test(x)) pool = pool.concat(REPLIES.compare, REPLIES.compare);
+    if (/\b(code|bug|error|function|python|javascript|api|sql|css|html|react)\b/.test(x)) pool = pool.concat(REPLIES.code, REPLIES.code);
+    if (/\b(what is|what's|meaning|define|who is|who was)\b/.test(x)) pool = pool.concat(REPLIES.define, REPLIES.define);
+    if (isOpen()) pool = pool.filter(r => !r.includes('{t}')).concat(REPLIES.open, REPLIES.open, REPLIES.open);
+    return pool[hash(q.id) % pool.length].replace(/\{t\}/g, t);
   }
   function clock(ts){ return new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
   function dayLabel(ts){
@@ -387,8 +427,9 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     else if (typing) reply = `<span class="dots"><i></i><i></i><i></i></span>`;
     else reply = `<span class="rt">${esc(ack(q))}</span>`;
     const acts = !sel ? '' : done
-      ? `<div class="acts"><button class="mini" data-a="undo" aria-label="Move back to pending" title="Back to pending">${icons.undo}</button><button class="mini del" data-a="del" aria-label="Delete" title="Delete">${icons.del}</button></div>`
+      ? `<div class="acts"><button class="mini" data-a="copy" aria-label="Copy question" title="Copy">${icons.copy}</button><button class="mini" data-a="undo" aria-label="Move back to pending" title="Back to pending">${icons.undo}</button><button class="mini del" data-a="del" aria-label="Delete" title="Delete">${icons.del}</button></div>`
       : `<div class="acts">
+          <button class="mini" data-a="copy" aria-label="Copy question" title="Copy">${icons.copy}</button>
           <button class="mini ok" data-a="asked" aria-label="Mark as asked" title="Mark as asked">${icons.check}</button>
           <button class="mini" data-a="edit" aria-label="Edit" title="Edit">${icons.edit}</button>
           <button class="mini" data-a="up" aria-label="Move up" title="Move up" ${pos===0?'disabled':''}>${icons.up}</button>
@@ -434,7 +475,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     const ed = th.querySelector('.edit');
     if (ed){ ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); }
     fx.all = false; fx.enter.clear(); fx.reply.clear();
-    updateCopyBtn(isOpen());
+    syncDock();
   }
   function scrollEnd(){ requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior:'smooth'}))); }
 
@@ -454,6 +495,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
       if (window.getSelection && String(window.getSelection())) return;
       selectedId = selectedId === id ? null : id; render(); return;
     }
+    if (a === 'copy'){ copyQuestion(q, b); return; }
     if (a === 'saveedit'){ commitEdit(); return; }
     if (a === 'edit'){ editingId = id; render(); return; }
     if (a === 'asked'){
@@ -485,18 +527,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     if (e.key === 'Escape'){ editingId = null; render(); }
   };
 
-  /* batch copy */
-  function updateCopyBtn(open){
-    const n = state.questions.filter(q => !q.done).length;
-    $('copyBtn').hidden = n === 0;
-    $('copyLabel').innerHTML = `Copy All Pending for Gemini (${n})` + (open ? '' : '<span class="pv"> · preview</span>');
-    if (n === 0) $('after').classList.remove('show');
-    syncDock();
-  }
-  function buildPrompt(items){
-    return 'Here are my questions from today. Please answer each one clearly and concisely in numbered sections:\n\n' +
-      items.map((q,i) => `${i+1}. ${q.text.replace(/\s*\n\s*/g,' ')}`).join('\n');
-  }
+  /* copy a single question */
   async function copyText(t){
     try { await navigator.clipboard.writeText(t); return true; } catch(e){}
     const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;opacity:0';
@@ -504,21 +535,12 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     let ok = false; try { ok = document.execCommand('copy'); } catch(e){}
     x.remove(); return ok;
   }
-  let afterTimer;
-  $('copyBtn').onclick = async () => {
-    const items = state.questions.filter(q => !q.done);
-    if (!items.length) return;
-    if (!(await copyText(buildPrompt(items)))) { toast('Copy failed — please allow clipboard access'); return; }
-    lastCopiedIds = items.map(q => q.id);
-    $('after').classList.add('show'); syncDock();
-    clearTimeout(afterTimer); afterTimer = setTimeout(() => { $('after').classList.remove('show'); syncDock(); }, 20000);
-  };
-  $('markAll').onclick = () => {
-    const ids = new Set(lastCopiedIds), now = Date.now();
-    state.questions.forEach(q => { if (ids.has(q.id)){ q.done = true; q.doneAt = now; } });
-    lastCopiedIds = []; selectedId = null; save(); $('after').classList.remove('show'); render();
-    toast('All marked as asked');
-  };
+  async function copyQuestion(q, btn){
+    if (!(await copyText(q.text))) { toast('Copy failed — please allow clipboard access'); return; }
+    buzz(10); toast('Copied to clipboard!');
+    btn.classList.add('copied'); btn.innerHTML = icons.check;
+    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = icons.copy; }, 1600);
+  }
 
   /* dock height -> CSS var so the thread never hides behind it */
   function syncDock(){ document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px'); }
