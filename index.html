@@ -100,6 +100,8 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
 .reply{display:flex;gap:12px;align-items:flex-start;margin-top:10px;max-width:92%;animation:rise .5s both}
 .reply.static{animation:none}
+.reply .ri{flex:none;width:20px;height:20px;margin-top:2px;display:inline-grid;place-items:center}
+.reply .ri svg{width:18px;height:18px;display:block}
 .reply .rt{color:var(--muted);font-size:.95rem;padding-top:2px}
 .turn.done .reply .rt{color:var(--faint)}
 .reply .rt .ck{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:4px;color:var(--ok)}
@@ -264,6 +266,19 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     copy:I('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>'),
     lock:I('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     unlock:I('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/>'),
+    bookmark:I('<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',2.2),
+    clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    bulb:I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),
+    coffee:I('<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>'),
+    target:I('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r=".8"/>'),
+    plane:I('<path d="M21 3L3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/>'),
+    heart:I('<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/>'),
+    hourglass:I('<path d="M7 3h10M7 21h10M8 3v4l4 5-4 5v4M16 3v4l-4 5 4 5v4"/>'),
+    search:I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+    swap:I('<path d="M7 7h12l-3-3M17 17H5l3 3"/>'),
+    code:I('<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>'),
+    book:I('<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>'),
+    okc:I('<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.6"/>'),
     chev:I('<path d="M6 9l6 6 6-6"/>',2.2)
   };
   
@@ -366,56 +381,57 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   /* chat rendering */
   const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hash = s => [...s].reduce((a,c) => (a*31 + c.charCodeAt(0)) >>> 0, 7);
+  const RCOL = { bookmark:'#4285F4', clock:'#F9AB00', bulb:'#F9AB00', coffee:'#C98A4B', target:'#EA4335', plane:'#4285F4', heart:'#D96570', check:'#34A853', lock:'#9B72CB', hourglass:'#F9AB00', search:'#4285F4', swap:'#9B72CB', code:'#34A853', book:'#4285F4', unlock:'#34A853', okc:'#34A853' };
   const REPLIES = {
     general: [
-      "Parked. I'll hold this for your {t} session.",
-      "Got it — tucked away until {t}.",
-      "Noted ✨ Stay focused, I'll be ready at {t}.",
-      "Saved. Go get 'em — we'll dig into this at {t}.",
-      "Great question. I'll save my best answer for {t}.",
-      "Added to the pile. See you at {t}!",
-      "Love it. Keeping this safe until {t}.",
-      "Done. One less thing in your head.",
-      "Safely stored. Back to what you were doing!",
-      "Interesting one! Let's explore it at {t}.",
-      "Locked in. Your future self will thank you.",
-      "Mind cleared ✓ I'll remember this for {t}.",
-      "Okay, that's parked. Eyes back on the task.",
-      "Saved for later — no need to think about it now.",
-      "Curious already. See you at {t}.",
-      "Noted! That's going straight to the {t} list.",
-      "Stashed. Focus mode stays on.",
-      "This one's going to be fun to answer. Talk at {t}.",
-      "Tucked in. Nothing to worry about until {t}.",
-      "Consider it handled — for now. Ask me at {t}."
+      ['bookmark', "Parked. I'll hold this for your {t} session."],
+      ['bookmark', "Got it — tucked away until {t}."],
+      ['target', "Noted. Stay focused, I'll be ready at {t}."],
+      ['plane', "Saved. Go get 'em — we'll dig into this at {t}."],
+      ['bulb', "Great question. I'll save my best answer for {t}."],
+      ['clock', "Added to the pile. See you at {t}!"],
+      ['heart', "Love it. Keeping this safe until {t}."],
+      ['check', "Done. One less thing in your head."],
+      ['target', "Safely stored. Back to what you were doing!"],
+      ['bulb', "Interesting one! Let's explore it at {t}."],
+      ['lock', "Locked in. Your future self will thank you."],
+      ['coffee', "Mind cleared. Go grab a coffee, I'll remember this for {t}."],
+      ['target', "Okay, that's parked. Eyes back on the task."],
+      ['hourglass', "Saved for later — no need to think about it now."],
+      ['search', "Curious already. See you at {t}."],
+      ['clock', "Noted! That's going straight to the {t} list."],
+      ['lock', "Stashed. Focus mode stays on."],
+      ['heart', "This one's going to be fun to answer. Talk at {t}."],
+      ['bookmark', "Tucked in. Nothing to worry about until {t}."],
+      ['check', "Consider it handled — for now. Ask me at {t}."]
     ],
     why: [
-      "Ooh, a good \"why\" — I'll save the full explanation for {t}.",
-      "That deserves a proper answer. Let's dive in at {t}.",
-      "Worth unpacking together. Parked until {t}.",
-      "I've got some thoughts already… but I'll wait for {t}.",
-      "Worth a deep dive — saved for {t}."
+      ['search', "Ooh, a good \"why\" — I'll save the full explanation for {t}."],
+      ['search', "That deserves a proper answer. Let's dive in at {t}."],
+      ['bulb', "Worth unpacking together. Parked until {t}."],
+      ['bulb', "I've got some thoughts already… but I'll wait for {t}."],
+      ['search', "Worth a deep dive — saved for {t}."]
     ],
     compare: [
-      "Comparisons are my favourite. Saved for {t}.",
-      "I'll line up the pros and cons at {t}.",
-      "Good one to put side by side later. Parked!"
+      ['swap', "Comparisons are my favourite. Saved for {t}."],
+      ['swap', "I'll line up the pros and cons at {t}."],
+      ['swap', "Good one to put side by side later. Parked!"]
     ],
     code: [
-      "Noted — bring the code along at {t}.",
-      "Parked. Have the snippet ready when we chat at {t}.",
-      "Debugging can wait. Saved for {t}."
+      ['code', "Noted — bring the code along at {t}."],
+      ['code', "Parked. Have the snippet ready when we chat at {t}."],
+      ['code', "Debugging can wait. Saved for {t}."]
     ],
     define: [
-      "Quick one. I'll have it ready at {t}.",
-      "Easy to answer — saved for {t}.",
-      "Short answer coming at {t}."
+      ['book', "Quick one. I'll have it ready at {t}."],
+      ['book', "Easy to answer — saved for {t}."],
+      ['book', "Short answer coming at {t}."]
     ],
     open: [
-      "Window's open — copy this and ask away!",
-      "Ready when you are. Tap copy and head to Gemini.",
-      "Go ahead and ask — the Gemini window is open.",
-      "It's time! Copy this one over to Gemini."
+      ['unlock', "Window's open — copy this and ask away!"],
+      ['plane', "Ready when you are. Tap copy and head to Gemini."],
+      ['unlock', "Go ahead and ask — the Gemini window is open."],
+      ['plane', "It's time! Copy this one over to Gemini."]
     ]
   };
   function ack(q){
@@ -425,8 +441,9 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     if (/\b(difference|vs|versus|compare|better|worse)\b/.test(x)) pool = pool.concat(REPLIES.compare, REPLIES.compare);
     if (/\b(code|bug|error|function|python|javascript|api|sql|css|html|react)\b/.test(x)) pool = pool.concat(REPLIES.code, REPLIES.code);
     if (/\b(what is|what's|meaning|define|who is|who was)\b/.test(x)) pool = pool.concat(REPLIES.define, REPLIES.define);
-    if (isOpen()) pool = pool.filter(r => !r.includes('{t}')).concat(REPLIES.open, REPLIES.open, REPLIES.open);
-    return pool[hash(q.id) % pool.length].replace(/\{t\}/g, t);
+    if (isOpen()) pool = pool.filter(r => !r[1].includes('{t}')).concat(REPLIES.open, REPLIES.open, REPLIES.open);
+    const r = pool[hash(q.id) % pool.length];
+    return { icon: r[0], text: r[1].replace(/\{t\}/g, t) };
   }
   function clock(ts){ return new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
   function dayLabel(ts){
@@ -441,9 +458,9 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     const enter = fx.all || fx.enter.has(q.id);
     const typing = fx.typing.has(q.id);
     let reply;
-    if (done) reply = `<span class="rt">Asked in Gemini · ${dayLabel(q.doneAt || q.created)}, ${clock(q.doneAt || q.created)}</span>`;
+    if (done) reply = `<span class="ri" style="color:${RCOL.okc}">${icons.okc}</span><span class="rt">Asked in Gemini · ${dayLabel(q.doneAt || q.created)}, ${clock(q.doneAt || q.created)}</span>`;
     else if (typing) reply = `<span class="dots"><i></i><i></i><i></i></span>`;
-    else reply = `<span class="rt">${esc(ack(q))}</span>`;
+    else { const r = ack(q); reply = `<span class="ri" style="color:${RCOL[r.icon]}">${icons[r.icon]}</span><span class="rt">${esc(r.text)}</span>`; }
     const acts = !sel ? '' : done
       ? `<div class="acts"><button class="mini" data-a="copy" aria-label="Copy question" title="Copy">${icons.copy}</button><button class="mini" data-a="undo" aria-label="Move back to pending" title="Back to pending">${icons.undo}</button><button class="mini del" data-a="del" aria-label="Delete" title="Delete">${icons.del}</button></div>`
       : `<div class="acts">
