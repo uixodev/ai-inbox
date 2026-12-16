@@ -100,15 +100,10 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
 .reply{display:flex;gap:12px;align-items:flex-start;margin-top:10px;max-width:92%;animation:rise .5s both}
 .reply.static{animation:none}
-.av{width:28px;height:28px;border-radius:50%;background:var(--surface-hi);color:var(--blue);display:grid;place-items:center;flex:none}
-.av svg{width:16px;height:16px}
-.av.ok{color:var(--ok)}
 .reply .rt{color:var(--muted);font-size:.95rem;padding-top:2px}
 .turn.done .reply .rt{color:var(--faint)}
 .reply .rt .ck{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:4px;color:var(--ok)}
 .reply .rt .ck svg{width:15px;height:15px;display:block}
-.typing .av{animation:avpulse 1s ease-in-out infinite}
-@keyframes avpulse{50%{transform:scale(.82);opacity:.6}}
 .dots{display:inline-flex;gap:5px;padding-top:9px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:bounce 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
@@ -269,13 +264,9 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     copy:I('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>'),
     lock:I('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     unlock:I('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/>'),
-    pin:I('<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',2.2),
-    ok:I('<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.6"/>'),
-    inbox:I('<path d="M4 13l2.2-6.6A2 2 0 0 1 8.1 5h7.8a2 2 0 0 1 1.9 1.4L20 13"/><path d="M4 13v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4h-4.5a2.5 2.5 0 0 1-5 0H4z"/>'),
     chev:I('<path d="M6 9l6 6 6-6"/>',2.2)
   };
-  const av = (icon, cls='') => `<span class="av ${cls}" aria-hidden="true">${icon}</span>`;
-
+  
   /* greeting */
   const hr = new Date().getHours();
   $('greet').textContent = hr < 5 ? 'Hello, night owl' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
@@ -469,7 +460,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     return `<div class="turn ${done?'done':''} ${sel?'sel':''} ${enter?'enter':''}" data-id="${q.id}" style="--i:${fx.all?Math.min(pos,8):0}">
       <div class="bubble" data-a="select">${body}</div>
       ${acts}
-      <div class="reply ${fx.reply.has(q.id)||typing?'':'static'} ${typing?'typing':''}">${done ? av(icons.ok,'ok') : av(icons.pin)}${reply}</div>
+      <div class="reply ${fx.reply.has(q.id)||typing?'':'static'} ${typing?'typing':''}">${reply}</div>
     </div>`;
   }
 
@@ -496,7 +487,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
       html += `<div class="divider"><span>${open ? `Gemini window open · ${pend.length} ready` : `Waiting for ${fmtTime(state.time)} · ${pend.length} parked`}</span></div>`;
       html += pend.map((q,i) => turnHTML(q, i, pend.length)).join('');
     } else if (qs.length){
-      html += `<div class="allclear">${av(icons.inbox)}<span>All clear — nothing waiting. Park the next question below.</span></div>`;
+      html += `<div class="allclear"><span>All clear — nothing waiting. Park the next question below.</span></div>`;
     }
     th.innerHTML = html;
     const ed = th.querySelector('.edit');
