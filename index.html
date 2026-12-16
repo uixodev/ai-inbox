@@ -46,8 +46,9 @@ button{cursor:pointer;border:0;background:none}
 #themeBtn.rot svg{animation:spin .55s cubic-bezier(.2,.8,.2,1)}
 .win-chip{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;border:1.5px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#4285F4,#9B72CB,#D96570) border-box;font-size:.88rem;font-weight:500;white-space:nowrap;transition:background .2s,box-shadow .2s}
 .win-chip:hover{background:linear-gradient(var(--surface-hi),var(--surface-hi)) padding-box,linear-gradient(135deg,#4285F4,#9B72CB,#D96570) border-box}
-.win-chip .gs{width:18px;height:18px;flex:none;opacity:.6;animation:breathe 3.2s ease-in-out infinite}
-.win-chip.is-open .gs{opacity:1;animation:twinkle 2.6s ease-in-out infinite}
+.win-chip .gs{width:18px;height:18px;flex:none;display:grid;place-items:center;color:var(--muted)}
+.win-chip .gs svg{width:18px;height:18px;display:block}
+.win-chip.is-open .gs{color:var(--ok);animation:btnpop .5s cubic-bezier(.2,.8,.2,1)}
 .win-chip.is-open{box-shadow:0 0 14px rgba(155,114,203,.35)}
 .win-chip.is-open #chipText{background:linear-gradient(90deg,#4285F4,#9B72CB,#D96570);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes breathe{50%{transform:scale(.8);opacity:.35}}
@@ -99,12 +100,15 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
 .reply{display:flex;gap:12px;align-items:flex-start;margin-top:10px;max-width:92%;animation:rise .5s both}
 .reply.static{animation:none}
-.av{width:26px;height:26px;flex:none;margin-top:1px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--surface-hi);color:var(--blue);display:grid;place-items:center;flex:none}
+.av svg{width:16px;height:16px}
+.av.ok{color:var(--ok)}
 .reply .rt{color:var(--muted);font-size:.95rem;padding-top:2px}
 .turn.done .reply .rt{color:var(--faint)}
 .reply .rt .ck{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:4px;color:var(--ok)}
 .reply .rt .ck svg{width:15px;height:15px;display:block}
-.typing .av{animation:spin 1.1s linear infinite}
+.typing .av{animation:avpulse 1s ease-in-out infinite}
+@keyframes avpulse{50%{transform:scale(.82);opacity:.6}}
 .dots{display:inline-flex;gap:5px;padding-top:9px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:bounce 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
@@ -196,7 +200,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   </div>
   <div class="top-r">
     <button class="win-chip" id="winBtn" aria-haspopup="dialog" aria-expanded="false">
-      <svg class="gs" aria-hidden="true"><use href="#gem"/></svg><span id="chipText"></span>
+      <span class="gs" id="chipIcon" aria-hidden="true"></span><span id="chipText"></span>
     </button>
     <button class="icon-btn" id="themeBtn" aria-label="Toggle light / dark mode" title="Toggle theme"></button>
 
@@ -217,7 +221,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
 <main>
   <section class="hero" id="hero">
-    <h1><svg class="spark" aria-hidden="true"><use href="#gem"/></svg><span id="greet">Hello</span></h1>
+    <h1><span id="greet">Hello</span></h1>
     <h2>What's on your mind?</h2>
     <p id="heroText"></p>
   </section>
@@ -263,9 +267,14 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     down:I('<path d="M6 9l6 6 6-6"/>',2.2),
     undo:I('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
     copy:I('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>'),
+    lock:I('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    unlock:I('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/>'),
+    pin:I('<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',2.2),
+    ok:I('<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.6"/>'),
+    inbox:I('<path d="M4 13l2.2-6.6A2 2 0 0 1 8.1 5h7.8a2 2 0 0 1 1.9 1.4L20 13"/><path d="M4 13v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4h-4.5a2.5 2.5 0 0 1-5 0H4z"/>'),
     chev:I('<path d="M6 9l6 6 6-6"/>',2.2)
   };
-  const avatar = '<svg class="av" aria-hidden="true"><use href="#gem"/></svg>';
+  const av = (icon, cls='') => `<span class="av ${cls}" aria-hidden="true">${icon}</span>`;
 
   /* greeting */
   const hr = new Date().getHours();
@@ -305,6 +314,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   function renderWindow(){
     const open = isOpen();
     $('winBtn').classList.toggle('is-open', open);
+    if (lastOpen !== open) $('chipIcon').innerHTML = open ? icons.unlock : icons.lock;
     if (open){
       $('chipText').innerHTML = '<span class="pre">Gemini is </span>ready';
       $('statusTitle').textContent = 'Gemini Window Open — Ready to batch ask!';
@@ -440,7 +450,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     const enter = fx.all || fx.enter.has(q.id);
     const typing = fx.typing.has(q.id);
     let reply;
-    if (done) reply = `<span class="rt"><span class="ck">${icons.check}</span>Asked in Gemini · ${dayLabel(q.doneAt || q.created)}, ${clock(q.doneAt || q.created)}</span>`;
+    if (done) reply = `<span class="rt">Asked in Gemini · ${dayLabel(q.doneAt || q.created)}, ${clock(q.doneAt || q.created)}</span>`;
     else if (typing) reply = `<span class="dots"><i></i><i></i><i></i></span>`;
     else reply = `<span class="rt">${esc(ack(q))}</span>`;
     const acts = !sel ? '' : done
@@ -459,7 +469,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     return `<div class="turn ${done?'done':''} ${sel?'sel':''} ${enter?'enter':''}" data-id="${q.id}" style="--i:${fx.all?Math.min(pos,8):0}">
       <div class="bubble" data-a="select">${body}</div>
       ${acts}
-      <div class="reply ${fx.reply.has(q.id)||typing?'':'static'} ${typing?'typing':''}">${avatar}${reply}</div>
+      <div class="reply ${fx.reply.has(q.id)||typing?'':'static'} ${typing?'typing':''}">${done ? av(icons.ok,'ok') : av(icons.pin)}${reply}</div>
     </div>`;
   }
 
@@ -486,7 +496,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
       html += `<div class="divider"><span>${open ? `Gemini window open · ${pend.length} ready` : `Waiting for ${fmtTime(state.time)} · ${pend.length} parked`}</span></div>`;
       html += pend.map((q,i) => turnHTML(q, i, pend.length)).join('');
     } else if (qs.length){
-      html += `<div class="allclear">${avatar}<span>All clear — nothing waiting. Park the next question below.</span></div>`;
+      html += `<div class="allclear">${av(icons.inbox)}<span>All clear — nothing waiting. Park the next question below.</span></div>`;
     }
     th.innerHTML = html;
     const ed = th.querySelector('.edit');
