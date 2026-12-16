@@ -167,6 +167,12 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#4285F4"/><stop offset=".55" stop-color="#9B72CB"/><stop offset="1" stop-color="#D96570"/>
     </linearGradient>
+    <clipPath id="gemclip"><path d="M48.37 4.2Q50 0 51.63 4.2Q64 36 95.8 48.37Q100 50 95.8 51.63Q64 64 51.63 95.8Q50 100 48.37 95.8Q36 64 4.2 51.63Q0 50 4.2 48.37Q36 36 48.37 4.2Z"/></clipPath>
+    <radialGradient id="gemR" gradientUnits="userSpaceOnUse" cx="40" cy="20" r="40"><stop offset="0" stop-color="#F0505C"/><stop offset=".55" stop-color="#F0505C" stop-opacity=".75"/><stop offset="1" stop-color="#F0505C" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gemY" gradientUnits="userSpaceOnUse" cx="10" cy="55" r="46"><stop offset="0" stop-color="#D9C92E"/><stop offset=".5" stop-color="#D9C92E" stop-opacity=".85"/><stop offset="1" stop-color="#D9C92E" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gemG" gradientUnits="userSpaceOnUse" cx="46" cy="95" r="44"><stop offset="0" stop-color="#34B978"/><stop offset=".55" stop-color="#34B978" stop-opacity=".85"/><stop offset="1" stop-color="#34B978" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gemW" gradientUnits="userSpaceOnUse" cx="100" cy="50" r="16"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <symbol id="gem" viewBox="0 0 100 100"><g clip-path="url(#gemclip)"><rect width="100" height="100" fill="#3186FF"/><rect width="100" height="100" fill="url(#gemG)"/><rect width="100" height="100" fill="url(#gemY)"/><rect width="100" height="100" fill="url(#gemR)"/><rect width="100" height="100" fill="url(#gemW)"/></g></symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M12 0C12 6.6 17.4 12 24 12 17.4 12 12 17.4 12 24 12 17.4 6.6 12 0 12 6.6 12 12 6.6 12 0Z"/></symbol>
   </defs>
 </svg>
@@ -175,12 +181,12 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
 <header class="top">
   <div class="wordmark">
-    <svg aria-hidden="true" fill="url(#g)"><use href="#star"/></svg>
+    <svg aria-hidden="true"><use href="#gem"/></svg>
     <span>AI Inbox</span>
   </div>
   <div class="top-r">
     <button class="win-chip" id="winBtn" aria-haspopup="dialog" aria-expanded="false">
-      <svg class="gs" viewBox="0 0 24 24" fill="url(#g)" aria-hidden="true"><use href="#star"/></svg><span id="chipText"></span>
+      <svg class="gs" aria-hidden="true"><use href="#gem"/></svg><span id="chipText"></span>
     </button>
     <button class="icon-btn" id="themeBtn" aria-label="Toggle light / dark mode" title="Toggle theme"></button>
 
@@ -201,7 +207,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
 <main>
   <section class="hero" id="hero">
-    <h1><svg class="spark" aria-hidden="true" fill="url(#g)"><use href="#star"/></svg><span id="greet">Hello</span></h1>
+    <h1><svg class="spark" aria-hidden="true"><use href="#gem"/></svg><span id="greet">Hello</span></h1>
     <h2>What's on your mind?</h2>
     <p id="heroText"></p>
   </section>
@@ -249,7 +255,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     copy:I('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>'),
     chev:I('<path d="M6 9l6 6 6-6"/>',2.2)
   };
-  const avatar = '<svg class="av" viewBox="0 0 24 24" fill="url(#g)" aria-hidden="true"><use href="#star"/></svg>';
+  const avatar = '<svg class="av" aria-hidden="true"><use href="#gem"/></svg>';
 
   /* greeting */
   const hr = new Date().getHours();
