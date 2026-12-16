@@ -137,8 +137,18 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 .send.zap svg{animation:fly .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes fly{40%{transform:translateY(-8px);opacity:0}41%{transform:translateY(8px)}to{transform:none;opacity:1}}
 
+.chk{cursor:pointer}
+.chk span{flex:1;line-height:1.3}
+.chk input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.autobar{display:none;align-self:center;max-width:100%;background:var(--surface-top);border-radius:999px;padding:5px 5px 5px 18px;align-items:center;gap:10px;font-size:.88rem}
+.autobar.show{display:flex;animation:pop-in .35s cubic-bezier(.2,.8,.2,1)}
+.autobar .ok{color:var(--ok);font-weight:500;white-space:nowrap}
+.autobar .tonal{width:auto;min-height:38px;padding:0 16px;white-space:nowrap}
+.autobar .x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:1.2rem;line-height:1}
+.autobar .x:hover{background:var(--surface-hi)}
+
 /* toast */
-#toast{position:fixed;left:50%;bottom:calc(var(--dock,170px) + 10px);transform:translate(-50%,20px);background:#2E2F31;color:#F1F3F4;padding:12px 22px;border-radius:12px;font-size:.9rem;z-index:40;opacity:0;transition:opacity .25s,transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:calc(100vw - 32px)}
+#toast{position:fixed;left:50%;bottom:calc(var(--dock,170px) + 10px);transform:translate(-50%,20px);background:#2E2F31;color:#F1F3F4;padding:12px 22px;border-radius:12px;font-size:.9rem;z-index:40;opacity:0;transition:opacity .25s,transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 32px);text-align:center}
 [data-theme="dark"] #toast{background:#E3E3E3;color:#1F1F1F}
 #toast.show{transform:translate(-50%,0);opacity:1}
 
@@ -207,6 +217,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
       <label>Ask Gemini time
         <input type="time" class="time-input" id="timeInput" aria-label="Daily Ask Gemini time">
       </label>
+      <label class="chk"><span>Auto-copy my questions when it unlocks</span><input type="checkbox" id="autoCopy"></label>
       <button class="tonal" id="unlockBtn"></button>
       <div class="install" id="install">
         <p class="hint" id="installHint">Install AI Inbox for a full-screen, offline app on your device.</p>
@@ -227,6 +238,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
 
 <div class="dock" id="dock">
   <div class="dock-in">
+    <div class="autobar" id="autobar" role="status"></div>
     <div class="prompt-wrap">
       <form class="prompt" id="form" autocomplete="off">
         <textarea id="qInput" rows="1" placeholder="Park a question in AI Inbox for later..." aria-label="New question" maxlength="1000" enterkeyhint="send"></textarea>
@@ -244,12 +256,12 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   const $ = id => document.getElementById(id);
   const todayStr = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
-  let state = { questions: [], theme: 'light', time: '19:30', unlockedDate: null };
+  let state = { questions: [], theme: 'light', time: '19:30', unlockedDate: null, autoCopy: true, copiedDate: null };
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
   if (!Array.isArray(state.questions)) state.questions = [];
 
   const fx = { all: true, enter: new Set(), typing: new Set(), reply: new Set() };
-  let selectedId = null, editingId = null, showAsked = false;
+  let selectedId = null, editingId = null, showAsked = false, lastCopiedIds = [];
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
 
@@ -337,8 +349,9 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     }
     $('heroText').textContent = `Park questions here as they come up. I'll hold them until your ${fmtTime(state.time)} session, so you can stay focused.`;
     syncDock();
-    if (lastOpen !== null && lastOpen !== open) render();
-    lastOpen = open;
+    const prev = lastOpen; lastOpen = open;
+    if (prev !== null && prev !== open){ render(); if (open) maybeAutoCopy(); }
+    else if (prev === null && open && state.copiedDate !== todayStr()) maybeAutoCopy();
   }
   const pop = $('pop');
   function setPop(show){ pop.classList.toggle('show', show); $('winBtn').setAttribute('aria-expanded', show); }
@@ -577,6 +590,42 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
     setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = icons.copy; }, 1600);
   }
 
+  /* auto-copy all pending questions when the window unlocks */
+  function buildPrompt(items){
+    return 'Here are my questions from today. Please answer each one clearly and concisely in numbered sections:\n\n' +
+      items.map((q,i) => `${i+1}. ${q.text.replace(/\s*\n\s*/g,' ')}`).join('\n');
+  }
+  const pendingItems = () => state.questions.filter(q => !q.done);
+  const plural = n => `${n} question${n === 1 ? '' : 's'}`;
+  function showBar(mode, n){
+    const bar = $('autobar');
+    bar.innerHTML = mode === 'copied'
+      ? `<span class="ok">✓ Copied ${n}</span><button class="tonal" data-b="mark">Mark all as asked</button><button class="x" data-b="close" aria-label="Dismiss">×</button>`
+      : `<span>${plural(n)} ready</span><button class="tonal" data-b="copy">Copy ${n}</button><button class="x" data-b="close" aria-label="Dismiss">×</button>`;
+    bar.classList.add('show'); syncDock();
+  }
+  const hideBar = () => { $('autobar').classList.remove('show'); syncDock(); };
+  async function autoCopy(){
+    const items = pendingItems(); if (!items.length) return;
+    const ok = await copyText(buildPrompt(items));
+    if (ok){
+      lastCopiedIds = items.map(q => q.id); state.copiedDate = todayStr(); save();
+      showBar('copied', items.length); buzz(15);
+      toast(`Copied ${plural(items.length)} — paste them into Gemini`);
+    } else showBar('failed', items.length);
+  }
+  function maybeAutoCopy(){ if (state.autoCopy) autoCopy(); }
+  $('autobar').onclick = e => {
+    const b = e.target.closest('[data-b]'); if (!b) return;
+    if (b.dataset.b === 'close') hideBar();
+    else if (b.dataset.b === 'copy') autoCopy();
+    else if (b.dataset.b === 'mark'){
+      const ids = new Set(lastCopiedIds), now = Date.now();
+      state.questions.forEach(q => { if (ids.has(q.id)){ q.done = true; q.doneAt = now; } });
+      lastCopiedIds = []; selectedId = null; save(); hideBar(); render(); toast('All marked as asked');
+    }
+  };
+
   /* dock height -> CSS var so the thread never hides behind it */
   function syncDock(){ document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px'); }
   if ('ResizeObserver' in window) new ResizeObserver(syncDock).observe($('dock'));
@@ -603,6 +652,8 @@ main{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))
   /* init */
   applyTheme();
   $('timeInput').value = state.time;
+  $('autoCopy').checked = state.autoCopy;
+  $('autoCopy').onchange = e => { state.autoCopy = e.target.checked; save(); toast(state.autoCopy ? 'Auto-copy on' : 'Auto-copy off'); };
   render(); renderWindow(); syncDock();
   if (state.questions.length) window.scrollTo(0, document.documentElement.scrollHeight);
   setInterval(renderWindow, 1000);
